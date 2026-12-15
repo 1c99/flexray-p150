@@ -1,0 +1,32 @@
+{
+ "sample": "hand_pa_cc0",
+ "profile": "accurate",
+ "members": [
+  "flux0375",
+  "flux000",
+  "flux025",
+  "flux050",
+  "flux075"
+ ],
+ "mode": "cached",
+ "control": null,
+ "backend": "tt (p150)",
+ "reference": "cpu_fp32, same members",
+ "prob_pcc": 0.9999992463631348,
+ "prob_nrmse": 0.0012194374827357995,
+ "n_labels_fg": 5,
+ "pixel_agreement": 0.9999964833259583,
+ "mean_dice_fg": 0.9998825764599605,
+ "min_dice_fg": 0.9996301319196154,
+ "min_dice_label": "metacarpals",
+ "max_abs_prob_diff": 0.05119957774877548,
+ "per_label_dice": {
+  "background": 0.9999162502442701,
+  "phalanges": 0.9997827503801868,
+  "metacarpals": 0.9996301319196154,
+  "carpals": 1.0,
+  "radii": 1.0,
+  "ulnae": 1.0
+ },
+ "wall_s": 0.1
+}

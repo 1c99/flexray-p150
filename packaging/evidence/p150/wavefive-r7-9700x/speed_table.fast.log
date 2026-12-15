@@ -1,0 +1,1 @@
+{"device_trace": ["measured", 85.509, null], "model_call": ["measured", 153.825, null], "served_predict": ["measured", 167.616, null]} {'captured': True, 'api_execution': 'traced', 'bitwise_equal': {'masks': True, 'probabilities': True}, 'untraced_model_call': {'warmup': 3, 'n': 20, 'p50_ms': 228.817, 'p90_ms': 234.232, 'min_ms': 225.694, 'max_ms': 237.625, 'mean_ms': 229.85}}

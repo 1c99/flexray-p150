@@ -1,0 +1,27 @@
+flexray-p150
+Copyright 2026 1c99
+
+The port and serving code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+It is unofficial and is not affiliated with or endorsed by Tenstorrent, the FleXray authors or Hugging Face.
+
+Research use only. Not a medical device. Not for diagnosis or treatment.
+
+Model weights (not included in this repository)
+  VictorButoi/flexray, commit 6b63ddf09cfdff99aea494e3738cf243a4e22cdb
+  https://huggingface.co/VictorButoi/flexray
+  CC-BY-NC-4.0 (https://creativecommons.org/licenses/by-nc/4.0/): non-commercial use only. The weights are
+  downloaded from that repository at run time and are not redistributed here. The Apache-2.0 licence of this
+  repository's code does not extend to the weights or to outputs made with them.
+
+Third-party code used or followed
+  FleXray (https://github.com/VictorButoi/FleXray), commit 064c89064e079a389de18d6566cea7361d0ef100, MIT. Installed
+  as a dependency, not vendored; it provides the preprocessing, ensembling and thresholding.
+  tt-metal / TTNN v0.81.0-rc1 (18b718f8cc9c9f15ecec754e28489d1dc915dd81), Tenstorrent, Apache-2.0, unmodified.
+
+Data
+  code/tt_flexray/samples/chest_pa_cc0.jpg ("Normal posteroanterior (PA) chest radiograph (X-ray).jpg") and
+  hand_pa_cc0.jpg ("X-ray of normal hand by dorsoplantar projection.jpg") are unmodified Wikimedia Commons
+  radiographs by Mikael Häggström, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). The
+  .reference.json files next to them are fp32 CPU outputs of the CC-BY-NC-4.0 weights on these images. Sources and
+  checksums: code/tt_flexray/samples/README.md. The repository holds no patient data beyond these two public,
+  de-identified images.
