@@ -1,0 +1,61 @@
+{
+ "profile": "fast",
+ "members": [
+  "flux0375",
+  "flux000",
+  "flux025",
+  "flux050",
+  "flux075"
+ ],
+ "backend": "tt (p150)",
+ "dispatch": "worker (stock open_device)",
+ "num_command_queues": 1,
+ "path": {
+  "untraced": [
+   "untraced",
+   "untraced"
+  ],
+  "traced": [
+   "traced",
+   "traced"
+  ]
+ },
+ "execution": {
+  "before_capture": {
+   "path": "untraced",
+   "reason": "trace off (FLEXRAY_TRACE=0)"
+  },
+  "after_capture": {
+   "path": "traced",
+   "reason": "fast dispatch: the members replay as one metal trace"
+  }
+ },
+ "bitwise_equal": {
+  "chest_pa_cc0": {
+   "masks": true,
+   "probabilities": true
+  },
+  "hand_pa_cc0": {
+   "masks": true,
+   "probabilities": true
+  }
+ },
+ "max_abs_prob_diff": {
+  "chest_pa_cc0": 0.0,
+  "hand_pa_cc0": 0.0
+ },
+ "negative_control": {
+  "traced_hand_equals_untraced_chest": false
+ },
+ "predict_ms": {
+  "untraced": {
+   "chest_pa_cc0": 5090.024,
+   "hand_pa_cc0": 205.989
+  },
+  "traced": {
+   "chest_pa_cc0": 133.74,
+   "hand_pa_cc0": 136.733
+  }
+ },
+ "wall_label": "p150 wall-clock times; the first call of a process includes kernel compile"
+}

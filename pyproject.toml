@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tt-flexray"
+version = "0.1.0"
+description = "FleXray (MIT CSAIL X-ray anatomy segmentation, 5-member UNet ensemble) on a Tenstorrent Blackhole p150, with an fp32 CPU reference backend"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "numpy>=1.24.4,<2",
+    "pillow",
+    "safetensors",
+    "huggingface_hub",
+    "flexray @ git+https://github.com/VictorButoi/FleXray.git@064c89064e079a389de18d6566cea7361d0ef100",
+]
+
+[project.optional-dependencies]
+server = ["fastapi", "uvicorn", "pydantic>=2"]
+test = ["pytest", "httpx"]
+
+[tool.setuptools.packages.find]
+where = ["code"]
+include = ["tt_flexray*"]
+
+[tool.setuptools.package-data]
+tt_flexray = ["samples/*", "tests/*.json", "tt/kernels/*.cpp"]
+
+[tool.pytest.ini_options]
+testpaths = ["code/tt_flexray/tests"]
+markers = ["device: needs ttnn and a Tenstorrent device or ttsim", "weights: needs the pinned FleXray weights on local disk"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["packaging/evidence"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+# Single-letter names and assigned lambdas are kept in the numeric code; they read like the reference math.
+ignore = ["E731", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+# Device tests import ttnn-backed modules after pytest.importorskip; quickstarts parse arguments before heavy imports.
+"**/tests/*.py" = ["E402"]
+"examples/*.py" = ["E402"]
+"**/__init__.py" = ["F401"]

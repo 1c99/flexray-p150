@@ -1,0 +1,129 @@
+{
+ "sample": "chest_pa_cc0",
+ "member": "flux0375",
+ "profile": "fast",
+ "control": "swap_skip",
+ "profile_table": {
+  "name": "fast",
+  "input_block_fidelity": "HiFi4",
+  "conv_fidelity": "HiFi2",
+  "head_fidelity": "HiFi2",
+  "upsample_fidelity": "HiFi2",
+  "upsample_dtype": "bfloat16",
+  "fp32_dest_acc": true,
+  "norm_dtype": "bfloat16",
+  "split_input": true
+ },
+ "input_shape": [
+  1,
+  1,
+  256,
+  256
+ ],
+ "backend": "tt (p150)",
+ "stages": {
+  "enc0": {
+   "pcc": 0.9999488321185064,
+   "max_abs_err": 0.0769796371459961,
+   "ref_max_abs": 6.197571277618408,
+   "nrmse": 0.009843101358791316,
+   "finite": true
+  },
+  "enc1": {
+   "pcc": 0.9999505985998259,
+   "max_abs_err": 0.041678667068481445,
+   "ref_max_abs": 3.3751020431518555,
+   "nrmse": 0.009834214248296402,
+   "finite": true
+  },
+  "enc2": {
+   "pcc": 0.9999511197248446,
+   "max_abs_err": 0.04267376661300659,
+   "ref_max_abs": 3.5001895427703857,
+   "nrmse": 0.009768689931401738,
+   "finite": true
+  },
+  "enc3": {
+   "pcc": 0.9999548792522268,
+   "max_abs_err": 0.04911549761891365,
+   "ref_max_abs": 4.706629753112793,
+   "nrmse": 0.009290801953781173,
+   "finite": true
+  },
+  "enc4": {
+   "pcc": 0.999958267015848,
+   "max_abs_err": 0.04437345266342163,
+   "ref_max_abs": 5.332619667053223,
+   "nrmse": 0.009135190639299712,
+   "finite": true
+  },
+  "enc5": {
+   "pcc": 0.9999692631927148,
+   "max_abs_err": 0.03663688898086548,
+   "ref_max_abs": 2.8575377464294434,
+   "nrmse": 0.007344033316223654,
+   "finite": true
+  },
+  "enc6": {
+   "pcc": 0.9999870120676773,
+   "max_abs_err": 0.015826314687728882,
+   "ref_max_abs": 2.5936455726623535,
+   "nrmse": 0.005076775400827488,
+   "finite": true
+  },
+  "dec0": {
+   "pcc": 0.005373003328224716,
+   "max_abs_err": 3.87571719288826,
+   "ref_max_abs": 3.1364991664886475,
+   "nrmse": 1.5119360081624824,
+   "finite": true
+  },
+  "dec1": {
+   "pcc": 0.1329261682046491,
+   "max_abs_err": 6.598082065582275,
+   "ref_max_abs": 6.423501968383789,
+   "nrmse": 1.3581977121238602,
+   "finite": true
+  },
+  "dec2": {
+   "pcc": 0.055619979307828166,
+   "max_abs_err": 12.382234573364258,
+   "ref_max_abs": 12.422761917114258,
+   "nrmse": 1.4605645073549605,
+   "finite": true
+  },
+  "dec3": {
+   "pcc": 0.054331215483317395,
+   "max_abs_err": 31.530826568603516,
+   "ref_max_abs": 31.116764068603516,
+   "nrmse": 1.4132727729273018,
+   "finite": true
+  },
+  "dec4": {
+   "pcc": 0.08788502036206937,
+   "max_abs_err": 45.01569747924805,
+   "ref_max_abs": 44.82917404174805,
+   "nrmse": 1.3672449255361276,
+   "finite": true
+  },
+  "dec5": {
+   "pcc": 0.13456082684608273,
+   "max_abs_err": 208.42825317382812,
+   "ref_max_abs": 206.33450317382812,
+   "nrmse": 1.3504855880487143,
+   "finite": true
+  },
+  "logits": {
+   "pcc": 0.09317324990446703,
+   "max_abs_err": 505.17010498046875,
+   "ref_max_abs": 521.5451049804688,
+   "nrmse": 0.8849513130895205,
+   "finite": true
+  }
+ },
+ "wall_s": {
+  "build": 0.0,
+  "forward": 1.2
+ },
+ "note": "p150 wall-clock times; the first call of a process includes kernel compile"
+}

@@ -1,0 +1,33 @@
+INFO:     Started server process [109947]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:20301 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49160 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49176 - "GET /info HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49178 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49186 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49200 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49206 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49222 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49230 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49236 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49252 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49268 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49270 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35970 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35982 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35992 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36000 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36014 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36016 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36018 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36030 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36044 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36052 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36056 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36070 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36082 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [109947]

@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: Apache-2.0
+# tt-model-manager container manifest (schema 5.1): FleXray (MIT CSAIL X-ray anatomy segmentation, a 5-member
+# residual UNet ensemble) on one Tenstorrent Blackhole p150, served by its own FastAPI app (kind tt-dit-server).
+#
+# Run every tt-model command from this directory: source.tt_metal and extra_code[].root resolve against the process
+# CWD; --out must point outside this directory.
+#   python -c "from tt_kernel.container_manifest import load_container_manifest as L; L('tt-model.yaml', check_sources=True)"
+#   tt-model package --container tt-model.yaml --out <build dir>
+#   bash code/scripts/container_smoke.sh <build dir>/flexray-p150 --profile accurate
+#   tt-model push <build dir>/flexray-p150 --publish
+schema: "5.1"
+
+repo: "1c99/flexray-p150"
+name: "flexray-p150"
+
+# A pointer, never baked into the image. The weights are CC-BY-NC-4.0 (research use only, non-commercial); the app
+# checks the sha256 of every member file against code/tt_flexray/config.py.
+weights:
+  repo: "VictorButoi/flexray"
+  revision: "6b63ddf09cfdff99aea494e3738cf243a4e22cdb"
+  allow_patterns: ["ensemble.json", "members/*/model.safetensors", "members/*/config.yml", "members/*/label_schema.json", "members/*/preprocessing.json"]
+
+kind: tt-dit-server
+arch: blackhole
+
+source:
+  tt_metal: {repo: "https://github.com/tenstorrent/tt-metal.git", ref: "18b718f8cc9c9f15ecec754e28489d1dc915dd81"}
+  # Schema minimum: the port imports nothing from tt-metal's models/.
+  code:
+    - models/common/lightweightmodule.py
+  extra_code:
+    - root: code
+      paths: [tt_flexray, scripts, PYTHON.md]
+  ubuntu: "22.04"
+  python: "3.12"
+
+runtime:
+  app: "tt_flexray.server.app:app"
+  mesh_shape_env: TT_MESH_SHAPE
+  # On top of the kind defaults (fastapi, uvicorn, pydantic>=2, pillow) and the pinned torch. numpy stays < 2 (ttnn).
+  packages:
+    - "numpy>=1.24.4,<2"
+    - huggingface_hub
+    - safetensors
+    - "flexray @ git+https://github.com/VictorButoi/FleXray.git@064c89064e079a389de18d6566cea7361d0ef100"
+
+serve:
+  port: 20000
+  hardware: p150
+  mesh_device: P150
+  env:
+    TT_WEIGHTS_REVISION: "6b63ddf09cfdff99aea494e3738cf243a4e22cdb"
+    TT_METAL_VISIBLE_DEVICES: "0"
+    HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+    FLEXRAY_BACKEND: "tt"
+    FLEXRAY_MEMBERS: "flux0375,flux000,flux025,flux050,flux075"
+
+serve_profiles:
+  - name: fast
+    description: "bf16 activations and conv weights, HiFi2 convs (HiFi4 in the first encoder block) and upsample matmuls, bf16 InstanceNorm affine, fp32 accumulation"
+    env: {FLEXRAY_PROFILE: fast}
+  - name: accurate
+    description: "bf16 activations and conv weights, HiFi4 convs, fp32 upsample matmuls, fp32 InstanceNorm affine, fp32 accumulation"
+    env: {FLEXRAY_PROFILE: accurate}
+default_profile: accurate
+
+# Run inside the finished image as uid 1000: no device, no weights.
+verify:
+  - "import tt_flexray.server.app as a; assert a.app"
+  - "from tt_flexray.server.app import parse_mesh_shape as p; assert p('1x1') == p('(1, 1)') == p('1,1') == (1, 1)"
+  - "import numpy; assert int(numpy.__version__.split('.')[0]) < 2, numpy.__version__"
+  - "import numpy, torch, PIL, safetensors, huggingface_hub, fastapi, uvicorn, pydantic, fxr.inference, fxr.models"
+  - "from tt_flexray.api import FleXray; assert FleXray.DEFAULT_REVISION == '6b63ddf09cfdff99aea494e3738cf243a4e22cdb' and len(FleXray.DEFAULT_MEMBERS) == 5"
+  - "from tt_flexray.tt.profiles import PROFILES, DEFAULT_PROFILE; assert set(PROFILES) == {'fast', 'accurate'} and DEFAULT_PROFILE == 'accurate'"
+  - "import ttnn; assert hasattr(ttnn, 'generic_op') and hasattr(ttnn.experimental, 'conv3d')"
+
+card:
+  attribution: >-
+    Derived from [VictorButoi/flexray](https://huggingface.co/VictorButoi/flexray) by Victor Ion Butoi et al. (MIT
+    CSAIL), unmodified weights, with pre- and post-processing from the upstream
+    [FleXray](https://github.com/VictorButoi/FleXray) code (MIT). Paper:
+    [arXiv:2609.26756](https://arxiv.org/abs/2609.26756). See the original model card for training and evaluation
+    details.
+  description: >-
+    FleXray segments anatomy in 2D X-ray radiographs. Each of its 5 ensemble members is a residual UNet of 101.4M
+    parameters (filters 64 to 1024, 3 convolutions per block, LeakyReLU then InstanceNorm, max pooling, bilinear
+    upsampling) that maps one 256 x 256 grayscale image to 61 sigmoid channels: 60 structures (bones, ribs and
+    vertebrae by level, lungs, heart, liver, spleen, kidneys) plus background. In goes one image file (JPEG or PNG);
+    the upstream preprocessing pads it to a square, resizes it to 256 x 256 and normalizes it by percentiles. Out
+    come 61 binary masks on that 256 x 256 canvas (the mean of the 5 member probabilities at threshold 0.5), the
+    per-structure pixel counts and, on request, the probabilities. Every member network runs on the device; the
+    preprocessing, the ensemble mean and the threshold are the upstream code.
+  intended_use: >-
+    Research on X-ray anatomy segmentation on Tenstorrent hardware, non-commercial only (the weights are
+    CC-BY-NC-4.0): method comparison against the upstream CPU or GPU implementation, batch processing of research
+    datasets, and prototyping. Not for clinical use.
+  quickstart: |
+    Send the CC0 sample radiograph shipped in this repo to `/predict` on the server port (20000 by default):
+
+    ```bash
+    curl -sLO https://huggingface.co/1c99/flexray-p150/resolve/main/code/tt_flexray/samples/chest_pa_cc0.jpg
+    printf '{"image": "%s"}' "$(base64 < chest_pa_cc0.jpg | tr -d '\n')" > req.json
+    curl -s localhost:20000/predict -H 'Content-Type: application/json' -d @req.json > out.json
+    python3 -c "import json; d = json.load(open('out.json')); print({k: v for k, v in d['pixels_per_label'].items() if v})"
+    ```
+
+    `code/tt_flexray/server/client.py` (standard library only) builds the same request from any JPEG or PNG.
+  usage: |
+    `POST /predict` takes one image as JSON and returns its masks. `GET /health` and `GET /info` report the server
+    and device state; `GET /v1/models` is a stub, not a chat API.
+
+    | request field | meaning |
+    | --- | --- |
+    | `image` | base64 of the image file bytes (JPEG or PNG, at least 16 x 16 pixels; color is converted to grayscale) |
+    | `threshold` (optional) | probability threshold of the masks, in [0, 1]; default 0.5 |
+    | `return_probabilities` (optional) | `true` adds the 61 x 256 x 256 ensemble probabilities as a float16 `.npy`; default `false` |
+
+    Unknown fields return 422.
+
+    ```json
+    {"labels": ["background", "skull", "scapulae", "..."], "shape": [61, 256, 256], "threshold": 0.5,
+     "members": ["flux0375", "flux000", "flux025", "flux050", "flux075"],
+     "pixels_per_label": {"background": 15997, "lungs": 28778, "heart": 6118, "...": "..."},
+     "masks": {"format": "npy-uint8-base64", "data": "<base64>"},
+     "timing_ms": {"decode": "...", "lock_wait": "...", "predict": "...", "total": "..."}, "execution": "traced"}
+    ```
+
+    - `masks` is a uint8 array `[61, 256, 256]` saved with `numpy.save` and base64-encoded; channel `i` is
+      `labels[i]`. The canvas is the input padded to a square (centred) and resized to 256 x 256.
+    - `pixels_per_label` counts the mask pixels of each label on that canvas.
+    - `timing_ms` holds wall times of decoding, waiting for the device lock, the ensemble call and the request.
+    - `execution` is `traced` when the 5 members ran as one metal trace replay (captured at server start under fast
+      dispatch) and `untraced` otherwise; `GET /info` reports it with the reason as `execution`. A failed capture
+      or replay falls back to the untraced members. Traced and untraced calls gave the same masks bit for bit on
+      the p150a for the 2 shipped images with all 5 members, in each profile.
+    - The server serialises calls: one request runs on the device at a time, under one lock.
+    - Errors: 400 for invalid base64, an empty or too small image, or a threshold outside [0, 1]; 413 for a body
+      over the limit; 415 for bytes that are not an image; 422 for a malformed request; 503 while the server
+      starts or when 4 requests are in progress; 500 with the detail when inference fails or returns a non-finite
+      value.
+    - A Python API with the same outputs (`tt_flexray.api.FleXray`) is described in [`code/PYTHON.md`](code/PYTHON.md).
+  performance: |
+    Accuracy validation in progress: the p150a outputs are being compared against fp32 reference outputs, using pass criteria fixed before measurement. Results will be published in v0.2.
+
+    ### Speed on a p150
+
+    Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every row with its N, p90 and evidence file.
+
+    - Device trace replay, 5 member UNets (p50, N=20): 85.5 ms (`fast`), 94.2 ms (`accurate`)
+    - Python `model(jpeg_bytes)` call (p50, N=20): 153.8 ms (`fast`), 164.6 ms (`accurate`)
+    - Served `POST /predict`, client wall (p50, N=20): 167.6 ms (`fast`), 176.2 ms (`accurate`)
+  limitations: |
+    - Research use only. Not a medical device, not for diagnosis, and not for any clinical decision.
+    - Non-commercial research use only: the weights are CC-BY-NC-4.0.
+    - Grayscale radiographs are the intended input. Output masks are on the 256 x 256 padded canvas, not mapped back to the input size.
+    - Batch 1, one image per request, one chip. Test-time augmentation (upstream `tta_samples > 1`) is not exposed.
+    - No labelled dataset was run on the device. Accuracy against ground truth is the upstream model's.
+    - The amd64 container image was never built, and `code/scripts/container_smoke.sh` was only syntax-checked.
+  licensing: |
+    - Weights: [VictorButoi/flexray](https://huggingface.co/VictorButoi/flexray) at commit `6b63ddf09cfdff99aea494e3738cf243a4e22cdb`, CC-BY-NC-4.0 (research use only, non-commercial), downloaded at serve time, not redistributed here.
+    - Upstream code: none vendored. The upstream [FleXray](https://github.com/VictorButoi/FleXray) package (MIT) at commit `064c89064e079a389de18d6566cea7361d0ef100` is installed as a dependency and provides the preprocessing, ensembling and thresholding.
+    - Port and serving code (`code/`): Apache-2.0.
+    - tt-metal: v0.81.0-rc1 (`18b718f8cc9c9f15ecec754e28489d1dc915dd81`), Apache-2.0, unmodified.
+    - Samples: `code/tt_flexray/samples/chest_pa_cc0.jpg` and `hand_pa_cc0.jpg`, unmodified Wikimedia Commons radiographs by Mikael Häggström, CC0 1.0; sources and sha256 in `code/tt_flexray/samples/README.md`.
+    - Media: none shipped yet; [`media/ATTRIBUTION.md`](media/ATTRIBUTION.md).
+  related: |
+    - [1c99/rad-dino-p150](https://huggingface.co/1c99/rad-dino-p150): RAD-DINO chest X-ray image encoder on the p150.
+    - [1c99/medsam-p150](https://huggingface.co/1c99/medsam-p150): MedSAM box-prompted medical image segmentation on the p150.
+    - [1c99/totalsegmentator-p150](https://huggingface.co/1c99/totalsegmentator-p150): TotalSegmentator CT and MR segmentation on the p150.
+    - [1c99/medgemma-4b-p150](https://huggingface.co/1c99/medgemma-4b-p150): MedGemma 4B medical image-text model on the p150.
+    - [1c99/h-optimus-0-p150](https://huggingface.co/1c99/h-optimus-0-p150): H-optimus-0 histology tile embeddings on the p150.
+  license:
+    id: cc-by-nc-4.0
+  pipeline_tag: "image-segmentation"
+  base_model:
+    - "VictorButoi/flexray"

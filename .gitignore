@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+/goldens/tensors/
+/eval/scratch/
+*.safetensors
+*.pt
+/eval/logs/sim/*.log
+/code/generated/

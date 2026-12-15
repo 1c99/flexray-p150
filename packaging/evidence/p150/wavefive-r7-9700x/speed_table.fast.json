@@ -1,0 +1,106 @@
+{
+ "schema": "flexray-p150/speed-table/1",
+ "config": {
+  "batch": 1,
+  "warm": true,
+  "num_command_queues": 1,
+  "profile": "fast",
+  "members": [
+   "flux0375",
+   "flux000",
+   "flux025",
+   "flux050",
+   "flux075"
+  ],
+  "image": "chest_pa_cc0.jpg",
+  "device": {
+   "type": "p150",
+   "grid": "11x10",
+   "dispatch": "worker (stock open_device)",
+   "simulator": false
+  },
+  "weights": {
+   "repo": "VictorButoi/flexray",
+   "revision": "6b63ddf09cfdff99aea494e3738cf243a4e22cdb"
+  },
+  "trace_region_size": 1073741824,
+  "host_loadavg_1_5_15": {
+   "before": [
+    1.67041015625,
+    2.12255859375,
+    2.73974609375
+   ],
+   "after": [
+    2.4638671875,
+    2.25146484375,
+    2.75537109375
+   ]
+  },
+  "fast_dispatch": true,
+  "simulator": false
+ },
+ "rows": [
+  {
+   "key": "device_trace",
+   "what": "Device trace replay: the 5 member UNets, 256 x 256 input on device, logits left on device (`ttnn.execute_trace` + `synchronize_device`)",
+   "status": "measured",
+   "warmup": 3,
+   "n": 20,
+   "p50_ms": 85.509,
+   "p90_ms": 85.538,
+   "min_ms": 85.457,
+   "max_ms": 85.586,
+   "mean_ms": 85.508,
+   "error": null
+  },
+  {
+   "key": "model_call",
+   "what": "Python `model(jpeg_bytes)` call: decode + upstream preprocessing + the 5 members as one trace replay (upload, replay, readback) + ensemble mean + threshold",
+   "status": "measured",
+   "warmup": 3,
+   "n": 20,
+   "p50_ms": 153.825,
+   "p90_ms": 155.534,
+   "min_ms": 152.188,
+   "max_ms": 157.754,
+   "mean_ms": 154.069,
+   "error": null,
+   "execution": "traced"
+  },
+  {
+   "key": "served_predict",
+   "what": "Served `POST /predict` (members traced), HTTP client wall (base64 JPEG in JSON, 61 masks out)",
+   "status": "measured",
+   "warmup": 3,
+   "n": 20,
+   "p50_ms": 167.616,
+   "p90_ms": 170.659,
+   "min_ms": 162.09,
+   "max_ms": 173.259,
+   "mean_ms": 167.881,
+   "error": null,
+   "port": 20301,
+   "execution": {
+    "path": "traced",
+    "reason": "fast dispatch: the members replay as one metal trace"
+   }
+  }
+ ],
+ "trace": {
+  "captured": true,
+  "api_execution": "traced",
+  "bitwise_equal": {
+   "masks": true,
+   "probabilities": true
+  },
+  "untraced_model_call": {
+   "warmup": 3,
+   "n": 20,
+   "p50_ms": 228.817,
+   "p90_ms": 234.232,
+   "min_ms": 225.694,
+   "max_ms": 237.625,
+   "mean_ms": 229.85
+  }
+ }
+}
