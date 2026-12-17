@@ -1,0 +1,13 @@
+device fast gate: 5.9s
+device fast heldout: 0.2s
+device accurate gate: 5.2s
+device accurate heldout: 0.2s
+flexray-p150: v2 verdict PASS {'PASS': 8, 'FAIL': 0, 'INCONCLUSIVE': 0, 'NO-DATA': 0, 'NOT-GATED': 0}
+  PASS         fast:gate.mean_dice_fg: d_device 0.00264005 <= 1.5 * 0.00431417 + 0.001
+  PASS         fast:gate.pixel_agreement: d_device 7.50422e-05 <= 1.5 * 0.000112593 + 0.001
+  PASS         fast:heldout.mean_dice_fg: d_device 0.000286041 <= 1.5 * 0.000514803 + 0.001
+  PASS         fast:heldout.pixel_agreement: d_device 4.23193e-06 <= 1.5 * 8.52346e-06 + 0.001
+  PASS         accurate:gate.mean_dice_fg: d_device 0.000967786 <= 1.5 * 0.00431417 + 0.001
+  PASS         accurate:gate.pixel_agreement: d_device 3.80278e-05 <= 1.5 * 0.000112593 + 0.001
+  PASS         accurate:heldout.mean_dice_fg: d_device 0.000305565 <= 1.5 * 0.000514803 + 0.001
+  PASS         accurate:heldout.pixel_agreement: d_device 2.5034e-06 <= 1.5 * 8.52346e-06 + 0.001

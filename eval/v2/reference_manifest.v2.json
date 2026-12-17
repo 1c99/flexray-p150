@@ -1,0 +1,95 @@
+{
+ "schema": "tt-med/reference-manifest/v2",
+ "port": "flexray-p150",
+ "port_commit": "9bdf1547a2c9ed98fa2cb2e8c2cda49bd60abb11",
+ "host": {
+  "label": "wavefive-r7-9700x",
+  "cpu": "AMD Ryzen 7 9700X 8-Core Processor",
+  "os": "Linux 7.0.0-44-generic",
+  "python": "3.12.12",
+  "torch": "2.11.0+cpu",
+  "numpy": "1.26.4",
+  "aten_cpu_capability": "AVX2",
+  "torch_threads": 8,
+  "interop_threads": 16,
+  "mkl": true,
+  "mkldnn": true,
+  "env": {
+   "ATEN_CPU_CAPABILITY": "avx2",
+   "MKL_CBWR": "AVX2,STRICT",
+   "ONEDNN_MAX_CPU_ISA": "AVX2",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8"
+  },
+  "deviations": []
+ },
+ "entries": [
+  {
+   "role": "fp32",
+   "sample": "all",
+   "split": "gate",
+   "status": "ok",
+   "path": "eval/cache/v2/gate.fp32.safetensors",
+   "sha256": "7854ba9749d7564d6f816e903e440d2b997f50b9a612305c82f24e291a123090",
+   "bytes": 15990872,
+   "tensor_sha256": "6639523f7d987249e8dd206b0fbbd362415c834641d0f06dd410bce38689b404"
+  },
+  {
+   "role": "fp32",
+   "sample": "all",
+   "split": "heldout",
+   "status": "ok",
+   "path": "eval/cache/v2/heldout.fp32.safetensors",
+   "sha256": "381816837eeffa4ccbbffcf22a7af0507b76c51c92ec87a109efe34df6e0ebb7",
+   "bytes": 15990872,
+   "tensor_sha256": "739304cd7c4b8b007db4f364c76dff84d8f5527efd11e40de4917ea58dfd25d9"
+  },
+  {
+   "role": "bf16",
+   "sample": "all",
+   "split": "gate",
+   "status": "ok",
+   "path": "eval/cache/v2/gate.bf16.safetensors",
+   "sha256": "6a2935de283a3ad1fcb0af13edaab5cf6a2c431fe44bb0a8f40c2441ca5d82b5",
+   "bytes": 15990872,
+   "tensor_sha256": "69b3ff0ed9ce7a4c2ed308b4a66e8582afc31bb5ebda5e865d5a6d704beb0de3"
+  },
+  {
+   "role": "bf16",
+   "sample": "all",
+   "split": "heldout",
+   "status": "ok",
+   "path": "eval/cache/v2/heldout.bf16.safetensors",
+   "sha256": "2b11d6aa284abd161bb23eee50c2e2c3cb682e4a23091502015929c8cc6b8686",
+   "bytes": 15990872,
+   "tensor_sha256": "cefa89abd03509013d1c5e2ee88b0d67eb1941cb29953361abacd829efbacd7a"
+  }
+ ],
+ "inputs": {
+  "gate": {
+   "n": 1,
+   "sample": "chest_pa_cc0",
+   "members": [
+    "flux0375",
+    "flux000",
+    "flux025",
+    "flux050",
+    "flux075"
+   ],
+   "sha256": "4cbbcf805291db949e4ff085ca3c7258b2823de21b2857ae684e6c91ff9a38a4"
+  },
+  "heldout": {
+   "n": 1,
+   "sample": "hand_pa_cc0",
+   "members": [
+    "flux0375",
+    "flux000",
+    "flux025",
+    "flux050",
+    "flux075"
+   ],
+   "sha256": "fc625315086c915ab0170a6bcb1fc93ffc58ab1cd2bdf331ec2710ee03192b35"
+  }
+ },
+ "created": "2026-12-15T15:42:41+09:00"
+}
