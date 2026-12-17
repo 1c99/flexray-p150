@@ -8,3 +8,4 @@ __pycache__/
 *.pt
 /eval/logs/sim/*.log
 /code/generated/
+eval/cache/
