@@ -1,7 +1,7 @@
 """FleXray (MIT CSAIL) X-ray anatomy segmentation on Tenstorrent.
 
 `FleXray` and `FleXrayOutput` load on first access, so importing the package imports no torch."""
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 PACKAGE_REPO = "1c99/flexray-p150"
 
 __all__ = ["FleXray", "FleXrayOutput", "PACKAGE_REPO", "__version__"]

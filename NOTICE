@@ -17,6 +17,7 @@ Third-party code used or followed
   FleXray (https://github.com/VictorButoi/FleXray), commit 064c89064e079a389de18d6566cea7361d0ef100, MIT. Installed
   as a dependency, not vendored; it provides the preprocessing, ensembling and thresholding.
   tt-metal / TTNN v0.81.0-rc1 (18b718f8cc9c9f15ecec754e28489d1dc915dd81), Tenstorrent, Apache-2.0, unmodified.
+  tt-med-common (code/tt_flexray/_vendor/tt_med_common), the shared code of the tt-med ports, Apache-2.0.
 
 Data
   code/tt_flexray/samples/chest_pa_cc0.jpg ("Normal posteroanterior (PA) chest radiograph (X-ray).jpg") and
