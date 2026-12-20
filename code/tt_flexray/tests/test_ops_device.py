@@ -11,7 +11,7 @@ from fxr.models import UNet  # noqa: E402
 
 from tt_flexray.reference import decompositions as dec  # noqa: E402
 from tt_flexray.tt import ops  # noqa: E402
-from tt_flexray.tt.compare import metrics  # noqa: E402
+from tt_flexray._vendor.tt_med_common.unet.compare import metrics  # noqa: E402
 from tt_flexray.tt.layout import prepare_plan  # noqa: E402
 from tt_flexray.tt.network import TTFlexrayUNet  # noqa: E402
 from tt_flexray.tt.profiles import PROFILES  # noqa: E402

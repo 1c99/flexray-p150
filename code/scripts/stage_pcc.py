@@ -16,7 +16,7 @@ import torch
 from tt_flexray import config, runenv
 from tt_flexray.reference.members import load_member
 from tt_flexray.tt.controls import CONTROLS, apply_control
-from tt_flexray.tt.compare import metrics
+from tt_flexray._vendor.tt_med_common.unet.compare import metrics
 from tt_flexray.tt.layout import prepare_plan
 
 REPO = Path(__file__).resolve().parents[2]

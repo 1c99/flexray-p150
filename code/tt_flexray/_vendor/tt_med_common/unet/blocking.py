@@ -17,8 +17,7 @@ Constraints read from ttnn/cpp/ttnn/operations/experimental/conv3d/device/ at v0
 """
 from typing import Tuple
 
-class UnsupportedArchitecture(ValueError):
-    pass
+from .arch import UnsupportedArchitecture
 
 ALIGN = 32
 MAX_WEIGHT_TILES = 216    # K_t * N_t of one weight block; 108 * 4 tiles overflowed L1 (see below)

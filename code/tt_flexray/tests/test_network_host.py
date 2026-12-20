@@ -11,12 +11,14 @@ from tt_flexray.tt.layout import Block, Plan
 from tt_flexray.tt.profiles import PROFILES
 
 P = (None, None)
+V = "tt_flexray._vendor.tt_med_common"
+ENGINE = ("tt_flexray.tt.network", "tt_flexray.tt.ops", f"{V}.unet.ops", f"{V}.fused_norm")
 
 
 @pytest.fixture
 def network(monkeypatch):
     monkeypatch.setitem(sys.modules, "ttnn", mock.MagicMock(name="ttnn"))
-    for name in ("tt_flexray.tt.network", "tt_flexray.tt.ops", "tt_flexray.tt.fused_norm"):
+    for name in ENGINE:
         monkeypatch.delitem(sys.modules, name, raising=False)
     net = importlib.import_module("tt_flexray.tt.network")
     convs = []
@@ -30,7 +32,7 @@ def network(monkeypatch):
     monkeypatch.setattr(net.ops, "Norm", lambda *a, **k: None)
     monkeypatch.setattr(net.ops, "Upsample2x", lambda *a, **k: None)
     yield net
-    for name in ("tt_flexray.tt.network", "tt_flexray.tt.ops", "tt_flexray.tt.fused_norm"):
+    for name in ENGINE:
         sys.modules.pop(name, None)
 
 

@@ -19,7 +19,7 @@ import torch
 from tt_flexray import config, runenv
 from tt_flexray.host.metrics import per_label_dice
 from tt_flexray.reference.members import load_segmenter
-from tt_flexray.tt.compare import metrics
+from tt_flexray._vendor.tt_med_common.unet.compare import metrics
 
 REPO = Path(__file__).resolve().parents[2]
 TENSORS = REPO / "goldens" / "tensors"

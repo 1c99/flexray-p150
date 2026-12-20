@@ -4,8 +4,8 @@ Every channel count on the device is a multiple of 32: weights are zero-padded o
 construction (720 -> 736, the 61-channel head -> 64), so padded channels stay exactly zero through conv,
 LeakyReLU, InstanceNorm (gamma = beta = 0 there), residual add, pooling, upsampling and concat.
 
-- Conv: ttnn.experimental.conv3d with D = 1 and kernel 1 along D (copied from totalsegmentator-p150 tt/ops.py).
-- Norm: the fused InstanceNorm generic_op (tt/fused_norm.py), optionally preceded by LeakyReLU (FleXray runs
+- Conv: the shared engine's conv3d (tt_med_common.unet.ops.Conv, vendored) with D = 1 and kernel 1 along D.
+- Norm: the fused InstanceNorm generic_op (tt_med_common/fused_norm.py, vendored), optionally preceded by LeakyReLU (FleXray runs
   conv -> LeakyReLU -> InstanceNorm) and followed by a residual add inside the kernel.
 - maxpool2: 2x2 stride 2 as reshape + slice + maximum, exact in bf16.
 - Upsample2x: bilinear, align_corners=True, as A_w along W then A_h along H with the exact interpolation matrices.
@@ -15,56 +15,25 @@ from typing import Optional
 import torch
 import ttnn
 
-from tt_flexray.tt.blocking import ALIGN, conv3d_blocking
-from tt_flexray.tt.fused_norm import fused_instance_norm
+from tt_flexray._vendor.tt_med_common.fused_norm import fused_instance_norm
+from tt_flexray._vendor.tt_med_common.unet import ops as _engine
+from tt_flexray._vendor.tt_med_common.unet.blocking import ALIGN
+from tt_flexray._vendor.tt_med_common.unet.ops import DTYPES, kernel_config
 from tt_flexray.tt.layout import device_input, interp_matrix_align_corners
 from tt_flexray.tt.profiles import Profile
 
-DTYPES = {"bfloat16": ttnn.bfloat16, "float32": ttnn.float32}
 LEAKY_SLOPE = 0.01
 DRAM = ttnn.DRAM_MEMORY_CONFIG
 
 
-def kernel_config(device, fidelity: str, fp32_dest_acc: bool):
-    return ttnn.init_device_compute_kernel_config(
-        device.arch(), math_fidelity=getattr(ttnn.MathFidelity, fidelity), math_approx_mode=False,
-        fp32_dest_acc_en=fp32_dest_acc, packer_l1_acc=False)
-
-
-class Conv:
+class Conv(_engine.Conv):
     """2D conv as conv3d. weight [Cout, Cin, kh, kw] is already padded so Cout and Cin are multiples of 32."""
 
     def __init__(self, device, weight: torch.Tensor, bias: Optional[torch.Tensor], fidelity: str, profile: Profile):
         cout, cin, kh, kw = weight.shape
         assert cout % ALIGN == 0 and cin % ALIGN == 0, weight.shape
-        self.device, self.cout, self.cin = device, cout, cin
-        self.kernel, self.padding = (1, kh, kw), (0, (kh - 1) // 2, (kw - 1) // 2)
-        self._w_host = weight.float().unsqueeze(2).contiguous()
-        self.bias = None if bias is None else ttnn.from_torch(
-            bias.float().reshape(1, -1), device=device, dtype=ttnn.bfloat16, layout=ttnn.TILE_LAYOUT)
-        self.kcfg = kernel_config(device, fidelity, profile.fp32_dest_acc)
-        self._prepared = {}
-
-    def _config(self, out_dhw):
-        cin_b, cout_b, t_b, h_b, w_b = conv3d_blocking(self.cin, self.cout, self.kernel, out_dhw)
-        if cin_b not in self._prepared:
-            self._prepared[cin_b] = ttnn.experimental.prepare_conv3d_weights(
-                weight_tensor=ttnn.from_torch(self._w_host, dtype=ttnn.bfloat16), groups=1, C_in_block=cin_b,
-                alignment=ALIGN, device=self.device)
-        cfg = ttnn.Conv3dConfig(weights_dtype=ttnn.bfloat16, output_layout=ttnn.ROW_MAJOR_LAYOUT,
-                                T_out_block=t_b, H_out_block=h_b, W_out_block=w_b, C_in_block=cin_b,
-                                C_out_block=cout_b,
-                                compute_with_storage_grid_size=self.device.compute_with_storage_grid_size())
-        return self._prepared[cin_b], cfg
-
-    def __call__(self, x):
-        n, d, h, w, c = x.shape
-        assert c == self.cin, f"conv expects {self.cin} input channels, got {c}"
-        weight, cfg = self._config((d, h, w))
-        return ttnn.experimental.conv3d(
-            input_tensor=x, weight_tensor=weight, device=self.device, bias_tensor=self.bias, dtype=ttnn.bfloat16,
-            output_channels=self.cout, kernel_size=self.kernel, stride=(1, 1, 1), padding=self.padding,
-            config=cfg, compute_kernel_config=self.kcfg, memory_config=DRAM)
+        super().__init__(device, weight.float().unsqueeze(2), bias, (1, 1, 1), (0, (kh - 1) // 2, (kw - 1) // 2),
+                         fidelity, profile)
 
 
 def _rows(x):

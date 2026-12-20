@@ -1,10 +1,10 @@
 {
  "schema": "tt-medical-build-info/1",
  "bundle": "flexray-p150",
- "recorded_at": "2026-12-17T05:16:39Z",
+ "recorded_at": "2026-12-19T06:42:40Z",
  "image": null,
  "image_status": "not built: tt-model package --container needs amd64 Docker; not run",
- "code_sha256": "e2f1d3fd2c2691a1ead5cbe336af83cff779941c6795142f7d8c7a6a01d8ce0b",
+ "code_sha256": "e31666cea989fafb916b791359b81a8a7690491f5e7ba5e54e70d4462dd19251",
  "tt_metal": {
   "sha": "18b718f8cc9c9f15ecec754e28489d1dc915dd81",
   "describe": "v0.81.0-rc1",

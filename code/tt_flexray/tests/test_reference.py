@@ -59,7 +59,7 @@ def test_split_input_is_exact_in_fp32_and_removes_the_input_rounding_error(flags
     image; feeding (hi, lo) brings the bf16-input emulation back near fp32."""
     import numpy as np
     from tt_flexray.reference import decompositions as dec
-    from tt_flexray.tt.compare import metrics
+    from tt_flexray._vendor.tt_med_common.unet.compare import metrics
     from tt_flexray.tt.layout import prepare_plan
     goldens = config.Path(__file__).resolve().parents[3] / "goldens/tensors/chest_pa_cc0"
     if not (goldens / "flux0375/enc0.npy").exists():

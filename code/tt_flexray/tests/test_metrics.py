@@ -2,7 +2,7 @@
 import torch
 
 from tt_flexray.host.metrics import dice, per_label_dice
-from tt_flexray.tt.compare import metrics
+from tt_flexray._vendor.tt_med_common.unet.compare import metrics
 
 
 def test_dice_counts_overlap_and_treats_two_empty_masks_as_agreement():

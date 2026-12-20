@@ -6,6 +6,26 @@ All notable changes to flexray-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-20
+
+### Changed
+
+- conv3d, its blocking, `compare` and the fused InstanceNorm with its kernels now come from tt-med-common 0.4.0
+  (vendored under `code/tt_flexray/_vendor/`); `tt/ops.Conv` is the shared engine's conv3d with D = 1. The sha256 of
+  every device output of both profiles is the same before and after on the p150a (`tools/bitcheck.py` of
+  tt-med-common, recorded on the change before its commit; the records are in the development repository).
+  tt-med-common 0.4.1's swept conv3d blocks give no gain on this network's 2D convs, so the port stays on 0.4.0.
+- `tt-model.yaml` pins `torch==2.11.0` (CPU wheel) in `runtime.packages` and checks it in `verify`, as the WAVEFIVE
+  reference environment and tt-metal `18b718f8` do.
+- CI installs `torch==2.11.0` and `torchvision==0.26.0` (CPU wheels), the versions of the WAVEFIVE reference
+  environment and tt-metal `18b718f8`, instead of the newest wheels.
+
+### Fixed
+
+- Model card `related`: it links every other 1c99 package published on the Hugging Face Hub (`gr00t-h-p150`,
+  `cosmos-h-dreams-p150`, `nnunet-resenc-p150`, `rad-dino-p150`, `midnight-p150`, `totalsegmentator-p150` and
+  `fast-foundationstereo-p150`) and no unpublished one.
+
 ## [0.2.1] - 2026-12-17
 
 ### Removed

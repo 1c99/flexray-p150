@@ -44,7 +44,7 @@ class Fp32Conv:
 
     def __init__(self, conv, bias, split: bool):
         import ttnn
-        from tt_flexray.tt.blocking import ALIGN, conv3d_blocking
+        from tt_flexray._vendor.tt_med_common.unet.blocking import ALIGN, conv3d_blocking
         self.c, self.split, self.ttnn = conv, split, ttnn
         self.bias = None if bias is None else ttnn.from_torch(
             bias.float().reshape(1, -1), device=conv.device, dtype=ttnn.float32, layout=ttnn.TILE_LAYOUT)
@@ -170,7 +170,7 @@ def main(argv=None):
     import ttnn
     from tt_flexray import config
     from tt_flexray.reference.members import load_member, load_segmenter
-    from tt_flexray.tt.compare import metrics
+    from tt_flexray._vendor.tt_med_common.unet.compare import metrics
     from tt_flexray.tt.layout import prepare_plan
     from tt_flexray.tests.test_e2e_device import gate_failures
     from tt_flexray.tests.test_gates import GATES_FILE, failed_stages

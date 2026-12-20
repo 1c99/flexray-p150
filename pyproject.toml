@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tt-flexray"
-version = "0.2.1"
+version = "0.2.2"
 description = "FleXray (MIT CSAIL X-ray anatomy segmentation, 5-member UNet ensemble) on a Tenstorrent Blackhole p150, with an fp32 CPU reference backend"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
@@ -26,7 +26,7 @@ where = ["code"]
 include = ["tt_flexray*"]
 
 [tool.setuptools.package-data]
-tt_flexray = ["samples/*", "tests/*.json", "tt/kernels/*.cpp"]
+tt_flexray = ["_vendor/*.json", "_vendor/tt_med_common/kernels/*.cpp", "samples/*", "tests/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["code/tt_flexray/tests"]
