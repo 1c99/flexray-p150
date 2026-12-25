@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 P150_REL = "packaging/evidence/p150/wavefive-r7-9700x"
 P150 = REPO / P150_REL
 SWEEP = P150 / "precision"
-PLATFORM_LINE = {"wavefive-r7-9700x": "WAVEFIVE test PC: AMD Ryzen 7 9700X, ASRock B850M, 64 GB DDR5, Tenstorrent p150a "
+PLATFORM_LINE = {"wavefive-r7-9700x": "test PC: AMD Ryzen 7 9700X, ASRock B850M, 64 GB DDR5, Tenstorrent p150a "
                                       "(PCIe Gen5 x16), Ubuntu 24.04.5, tt-metal 18b718f8"}
 sys.path.insert(0, str(REPO / "code"))
 MEMBERS = ["flux0375", "flux000", "flux025", "flux050", "flux075"]
@@ -180,7 +180,7 @@ def stage_miss(run, k, gates):
 
 
 def accurate_fix_line():
-    """The cheapest variant of the accurate dec0 sweep (precision/sweep4.json of the WAVEFIVE evidence) that passes every stage gate."""
+    """The cheapest variant of the accurate dec0 sweep (precision/sweep4.json of the test PC's evidence) that passes every stage gate."""
     s4 = json.loads((SWEEP / "sweep4.json").read_text())
     base = json.loads((SWEEP / "sweep3.json").read_text())["accurate"]["trace_ms"]["p50"]
     ok = {k: v["trace_ms"]["p50"] for k, v in s4.items() if not any(v["stage_fails"].values())}
