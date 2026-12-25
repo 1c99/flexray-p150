@@ -6,6 +6,17 @@ All notable changes to flexray-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-25
+
+### Fixed
+
+- The package list of the Hugging Face image resolves to CPU torch again. `runtime.packages` in `tt-model.yaml` names
+  upstream FleXray by the archive URL of the same commit (`064c8906`) instead of `git+https`. FleXray's
+  `[tool.uv.sources]` sends torch and torchvision to the CUDA 12.6 index on Linux, and uv applied that to the git
+  requirement despite the `torch==2.11.0` pin, so the image got a CUDA torch and failed its `verify` check. Checked by
+  resolving the package list for Linux x86_64 with uv (torch 2.11.0+cpu, torchvision 0.26.0+cpu); no image has been
+  built with this change yet.
+
 ## [0.2.2] - 2026-12-20
 
 ### Changed

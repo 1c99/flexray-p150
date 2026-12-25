@@ -40,12 +40,15 @@ runtime:
   # On top of the kind defaults (fastapi, uvicorn, pydantic>=2, pillow) and the pinned torch. numpy stays < 2 (ttnn).
   # torch==2.11.0 (CPU wheel) is the WAVEFIVE reference environment and tt-metal 18b718f8's own pin. tt-model reads
   # that pin only from a local tt-metal tree; source.tt_metal here is a git ref, so it is pinned explicitly.
+  # FleXray is pinned by the archive URL of the commit, not git+https: its pyproject.toml has [tool.uv.sources] that
+  # send torch and torchvision to the cu126 index, and uv applies them to a git requirement even with the torch
+  # pin above (the image then holds torch 2.11.0+cu126 and the last verify check fails). Not so for an archive URL.
   packages:
     - "torch==2.11.0"
     - "numpy>=1.24.4,<2"
     - huggingface_hub
     - safetensors
-    - "flexray @ git+https://github.com/VictorButoi/FleXray.git@064c89064e079a389de18d6566cea7361d0ef100"
+    - "flexray @ https://github.com/VictorButoi/FleXray/archive/064c89064e079a389de18d6566cea7361d0ef100.tar.gz"
 
 serve:
   port: 20000
