@@ -28,7 +28,7 @@ FleXray X-ray anatomy segmentation running on one Tenstorrent Blackhole p150a, w
 
 Source: [`speed_table.accurate.json`](packaging/evidence/p150/wavefive-r7-9700x/speed_table.accurate.json), [`speed_table.fast.json`](packaging/evidence/p150/wavefive-r7-9700x/speed_table.fast.json) in [`packaging/evidence/p150/wavefive-r7-9700x/`](https://github.com/1c99/flexray-p150/tree/main/packaging/evidence/p150/wavefive-r7-9700x/).
 
-Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a** (it runs; accuracy is in [Accuracy](#accuracy)).
+Measured on 2026-12-10 on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a** (it runs; accuracy is in [Accuracy](#accuracy)).
 
 Every speed row and how it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
@@ -84,6 +84,8 @@ Every row with its numbers: [docs/ACCURACY.md](docs/ACCURACY.md). Evidence: [`cl
 - Grayscale radiographs are the intended input. Output masks are on the 256 x 256 padded canvas, not mapped back to the input size.
 - Batch 1, one image per request, one chip. Test-time augmentation (upstream `tta_samples > 1`) is not exposed.
 - No labelled dataset was run on the device. Accuracy against ground truth is the upstream model's.
+- The hand sample (the `heldout` split) was used to choose the `fast` precision, so the `fast` `heldout` rows are
+  not an untouched held-out check.
 - The amd64 container image was never built, and `code/scripts/container_smoke.sh` was only syntax-checked.
 
 ## Citation

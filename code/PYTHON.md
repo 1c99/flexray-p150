@@ -45,7 +45,8 @@ model.close()
 fast dispatch: under `TT_METAL_SLOW_DISPATCH_MODE`, or when the capture fails, the members run untraced, and a
 failed replay switches the model to the untraced members for that call and every later one. Traced and untraced
 calls gave the same masks and probabilities bit for bit on the p150a for the 2 shipped images with all 5 members, in
-each profile (`code/tt_flexray/tests/test_trace_api_device.py`, `packaging/evidence/p150/wavefive-r7-9700x/api_trace_equal.*.json`).
+each profile (`code/tt_flexray/tests/test_trace_api_device.py`; records `api_trace_equal.*.json` in the
+[v0.1.0 tag](https://github.com/1c99/flexray-p150/tree/v0.1.0/packaging/evidence/p150/wavefive-r7-9700x)).
 The API is single-threaded: call one model from one thread at a time. The server serialises its calls under one lock.
 
 The weights are CC-BY-NC-4.0: research use only, non-commercial.

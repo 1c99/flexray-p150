@@ -7,7 +7,14 @@
 
 ## Host run (no container)
 
+The smoke test compares with `chest_pa_cc0.reference.json`, which is not shipped. Fetch the pinned weights and write
+it once with `make_goldens.py`, which also writes the per-stage tensors to `goldens/tensors/`. The reference holds
+outputs of the CC-BY-NC-4.0 weights, so keep it local. Run the server in one shell and the smoke test in a second
+one.
+
 ```bash
+python code/scripts/fetch_weights.py
+python code/scripts/make_goldens.py --samples chest_pa_cc0.jpg
 FLEXRAY_BACKEND=cpu_fp32 python -m uvicorn --host 127.0.0.1 --port 8765 --lifespan on tt_flexray.server.app:app
 python3 code/tt_flexray/server/smoke_test.py --url http://127.0.0.1:8765 --wait 600 --expect-backend cpu_fp32
 ```
@@ -22,7 +29,8 @@ tt-model package --container tt-model.yaml --out <build dir>
 bash code/scripts/container_smoke.sh <build dir>/flexray-p150 --profile accurate
 ```
 
-`container_smoke.sh` is checked with `bash -n` only; it has not been run (no amd64 Docker here).
+`container_smoke.sh` runs the same smoke test, so it needs the reference file above. It is checked with `bash -n` only;
+it has not been run (no amd64 Docker here).
 
 ## HTTP contract
 

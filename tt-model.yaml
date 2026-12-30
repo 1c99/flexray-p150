@@ -107,7 +107,7 @@ card:
     Send the CC0 sample radiograph shipped in this repo to `/predict` on the server port (20000 by default):
 
     ```bash
-    curl -sLO https://huggingface.co/1c99/flexray-p150/resolve/main/code/tt_flexray/samples/chest_pa_cc0.jpg
+    curl -sLO https://raw.githubusercontent.com/1c99/flexray-p150/v0.2.4/code/tt_flexray/samples/chest_pa_cc0.jpg
     printf '{"image": "%s"}' "$(base64 < chest_pa_cc0.jpg | tr -d '\n')" > req.json
     curl -s localhost:20000/predict -H 'Content-Type: application/json' -d @req.json > out.json
     python3 -c "import json; d = json.load(open('out.json')); print({k: v for k, v in d['pixels_per_label'].items() if v})"
@@ -153,7 +153,7 @@ card:
 
     ### Speed on a p150
 
-    Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence at https://github.com/1c99/flexray-p150/tree/main/packaging/evidence/p150/wavefive-r7-9700x, and https://github.com/1c99/flexray-p150/blob/main/docs/PERFORMANCE.md has every speed row and how it was measured.
+    Measured on 2026-12-10 on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence at https://github.com/1c99/flexray-p150/tree/main/packaging/evidence/p150/wavefive-r7-9700x, and https://github.com/1c99/flexray-p150/blob/main/docs/PERFORMANCE.md has every speed row and how it was measured.
 
     - Device trace replay, 5 member UNets (p50, N=20): 85.5 ms (`fast`), 94.2 ms (`accurate`)
     - Python `model(jpeg_bytes)` call (p50, N=20): 153.8 ms (`fast`), 164.6 ms (`accurate`)
@@ -164,6 +164,7 @@ card:
     - Grayscale radiographs are the intended input. Output masks are on the 256 x 256 padded canvas, not mapped back to the input size.
     - Batch 1, one image per request, one chip. Test-time augmentation (upstream `tta_samples > 1`) is not exposed.
     - No labelled dataset was run on the device. Accuracy against ground truth is the upstream model's.
+    - The hand sample (the `heldout` split) was used to choose the `fast` precision, so the `fast` `heldout` rows are not an untouched held-out check.
     - The amd64 container image was never built, and `code/scripts/container_smoke.sh` was only syntax-checked.
   licensing: |
     - Weights: [VictorButoi/flexray](https://huggingface.co/VictorButoi/flexray) at commit `6b63ddf09cfdff99aea494e3738cf243a4e22cdb`, CC-BY-NC-4.0 (research use only, non-commercial), downloaded at serve time, not redistributed here.

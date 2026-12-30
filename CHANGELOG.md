@@ -6,6 +6,23 @@ All notable changes to flexray-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-31
+
+### Fixed
+
+- `docs/ACCURACY.md` said `heldout` was kept out of every choice. The hand sample (`heldout`) was also used to choose
+  the `fast` precision; `docs/ACCURACY.md`, the README and the model card now say so. No number and no verdict changed.
+- `PYTHON.md`, `code/PYTHON.md` and `docs/PERFORMANCE.md` named trace-equality records that this release does not ship;
+  they now point to the v0.1.0 tag. The speed numbers carry their date (2026-12-10).
+- `SERVING.md`: the smoke test needs the weights and `code/scripts/make_goldens.py` first.
+- `NOTICE` said the `.reference.json` files are next to the samples. They are not in this release.
+- The model card's quickstart downloaded its sample radiograph from a Hugging Face repository that is not public. It now
+  uses the file of this tag on GitHub.
+
+### Changed
+
+- `__version__` is 0.2.4, equal to the release tag. Two files under `code/` change: `tt_flexray/__init__.py` and
+  `PYTHON.md`.
 - docs: NOTICE now carries tt-metal's NOTICE lines and the adapted files' copyright lines (Apache-2.0 section 4(d)).
 - Docs wording only: the machine the numbers were measured on is now called "the test PC". No code, number or link changed.
 

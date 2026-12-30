@@ -23,9 +23,9 @@ Data
   code/tt_flexray/samples/chest_pa_cc0.jpg ("Normal posteroanterior (PA) chest radiograph (X-ray).jpg") and
   hand_pa_cc0.jpg ("X-ray of normal hand by dorsoplantar projection.jpg") are unmodified Wikimedia Commons
   radiographs by Mikael Häggström, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). The
-  .reference.json files next to them are fp32 CPU outputs of the CC-BY-NC-4.0 weights on these images. Sources and
-  checksums: code/tt_flexray/samples/README.md. The repository holds no patient data beyond these two public,
-  de-identified images.
+  .reference.json files that code/scripts/make_goldens.py writes next to them (not part of this release) are fp32 CPU
+  outputs of the CC-BY-NC-4.0 weights on these images. Sources and checksums: code/tt_flexray/samples/README.md. The
+  repository holds no patient data beyond these two public, de-identified images.
 
 Adapted code and upstream NOTICE files (Apache-2.0 section 4(d))
 

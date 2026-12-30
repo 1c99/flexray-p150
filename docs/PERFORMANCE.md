@@ -1,7 +1,7 @@
 # FleXray on Tenstorrent p150a: performance
 
-Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`).
-Each cell is read from the evidence file named under its table.
+Measured on 2026-12-10 on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`).
+Each cell is read from the evidence file named under its table. The speed table JSON files are unchanged since v0.1.0.
 
 Warm, batch 1, the chest sample (`chest_pa_cc0.jpg`), all 5 members, 1 command queue, fast dispatch with worker
 dispatch (11 x 10 grid). p50 and p90 over N calls after 3 warm-up calls. The trace row replays the 5 member
@@ -32,5 +32,5 @@ Source: [`speed_table.accurate.json`](../packaging/evidence/p150/wavefive-r7-970
 ## Notes
 
 - `code/scripts/bench.py --speed-table` measures one profile and `packaging/speed_table.py` writes the rows. The host load average at the start of each run is in the evidence file (`config.host_loadavg_1_5_15`).
-- The Python API and the server capture the member trace at load when fast dispatch is available and replay it on every call. `/info.execution` and each response's `execution` name the path that ran. Traced outputs equal untraced outputs bit for bit (`api_trace_equal.*.json`, `trace_equal.*.json`).
+- The Python API and the server capture the member trace at load when fast dispatch is available and replay it on every call. `/info.execution` and each response's `execution` name the path that ran. Traced outputs equal untraced outputs bit for bit on the 2 shipped images (`api_trace_equal.*.json`, `trace_equal.*.json`; these records are in the [v0.1.0 tag](https://github.com/1c99/flexray-p150/tree/v0.1.0/packaging/evidence/p150/wavefive-r7-9700x), not in later releases).
 - Both profiles keep bf16 activations and bf16 conv weights with fp32 accumulation. `fast` runs HiFi2 convs except in the first encoder block (enc0, HiFi4) and bf16 upsample matrices; `accurate` (the default) runs HiFi4 convs and fp32 upsample matrices. The table lives in `code/tt_flexray/tt/profiles.py`.
